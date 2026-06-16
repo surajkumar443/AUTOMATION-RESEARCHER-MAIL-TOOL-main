@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dharika's Pan-India Autonomous Outreach Matrix</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .dashboard-header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 30px; border-radius: 0 0 20px 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .card { border: none; border-radius: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-2px); }
+        .status-badge { padding: 6px 12px; border-radius: 20px; font-weight: 600; font-size: 0.85rem; }
+        .badge-pending { background-color: #ffeefe; color: #b512b5; border: 1px solid #f3bbf3; }
+        .badge-mailed { background-color: #e6f9ed; color: #1e7e34; border: 1px solid #c3e6cb; }
+        .badge-scraping { background-color: #fff3cd; color: #856404; animation: blinker 1.5s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0.5; } }
+        .table-responsive { max-height: 500px; overflow-y: auto; border-radius: 10px; background-color: white; }
+        th { background-color: #1e3c72 !important; color: white !important; position: sticky; top: 0; z-index: 2; }
+    </style>
+    
+    {% if email_status == 'Scraping' or email_status == 'Sending Emails' %}
+    <script>
+        setTimeout(function(){
+            window.location.reload();
+        }, 5000); // Automatically updates the table counters every 5 seconds!
+    </script>
+    {% endif %}
+</head>
+<body>
+
+<div class="container-fluid px-4">
+    <div class="dashboard-header my-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <h2><i class="fa-solid fa-microchip-ai me-2"></i> Pan-India AI/ML Faculty Outreach Core</h2>
+                <p class="mb-0 opacity-75">B.Tech Research Internship Engine running 30 concurrent channels across Government & Private Indian Universities</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <span class="fs-5 fw-bold">Engine Status: </span>
+                {% if email_status == 'Scraping' %}
+                    <span class="status-badge badge-scraping"><i class="fa-solid fa-spider fa-spin me-1"></i> Mapping Universities...</span>
+                {% elif email_status == 'Sending Emails' %}
+                    <span class="status-badge bg-primary text-white"><i class="fa-solid fa-paper-plane fa-bounce me-1"></i> Dispatched Loop Active...</span>
+                {% else %}
+                    <span class="status-badge bg-success text-white">🟢 Engine Idle & Ready</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0 text-secondary"><i class="fa-solid fa-magnifying-glass-chart me-2"></i> Phase 1: High-Speed Miner</h5>
+                    <span class="badge bg-dark">30 Threads Active</span>
+                </div>
+                <p class="text-muted small">Executes direct connections to institutional servers simultaneously across IITs, NITs, IIITs, VIT, BITS, SRM, Amity, and state tech boards.</p>
+                <form action="/run_autopilot" method="POST">
+                    <button type="submit" class="btn btn-warning w-100 fw-bold py-2 text-dark {% if is_scraping %}disabled{% endif %}">
+                        <i class="fa-solid fa-bolt me-1"></i> Launch High-Speed Pan-India Scraper
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card p-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title mb-0 text-secondary"><i class="fa-solid fa-envelopes-bulk me-2"></i> Phase 2: Secure Dispatches</h5>
+                    <span class="badge bg-info text-dark">Attached: Dharika_CV.pdf</span>
+                </div>
+                <p class="text-muted small">Packages cover letters requesting guidance on <i>Real-time Accident/Fire Detection pipelines</i> along with your resume attachment directly to verified professors.</p>
+                <form action="/send_automated_emails" method="POST">
+                    <button type="submit" class="btn btn-success w-100 fw-bold py-2 {% if email_status == 'Sending Emails' %}disabled{% endif %}">
+                        <i class="fa-solid fa-paper-plane me-1"></i> Dispatch Emails + Attached CV
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4 text-center">
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <h3 class="text-primary fw-bold mb-0">{{ researchers|length }}</h3>
+                <span class="text-muted small fw-semibold">Total Verified Targets Found</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <h3 class="text-warning fw-bold mb-0">
+                    {{ researchers|selectattr('status', 'equalto', 'pending')|list|length }}
+                </h3>
+                <span class="text-muted small fw-semibold">Staged in Outbox</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <h3 class="text-success fw-bold mb-0">
+                    {{ researchers|selectattr('status', 'equalto', 'mailed')|list|length }}
+                </h3>
+                <span class="text-muted small fw-semibold">Applications Sent Successfully</span>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card p-3">
+                <a href="/" class="btn btn-outline-secondary h-100 d-flex align-items-center justify-content-center fw-bold">
+                    <i class="fa-solid fa-rotate me-2"></i> Refresh Layout Views
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card p-4 mb-5">
+        <h5 class="mb-3 text-secondary"><i class="fa-solid fa-database me-2"></i> Live Target Index Database</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 25%">Researcher Profile</th>
+                        <th scope="col" style="width: 30%">Verified Institutional Outbox</th>
+                        <th scope="col" style="width: 30%">Core Research Keyword Focus</th>
+                        <th scope="col" style="width: 15%" class="text-center">Delivery Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for researcher in researchers %}
+                    <tr>
+                        <td><strong>{{ researcher.name }}</strong></td>
+                        <td><code class="text-dark bg-light p-1 rounded">{{ researcher.email }}</code></td>
+                        <td><span class="text-muted small"><i class="fa-solid fa-circle-nodes text-info me-1"></i> {{ researcher.topic }}</span></td>
+                        <td class="text-center">
+                            {% if researcher.status == 'mailed' %}
+                                <span class="status-badge badge-mailed"><i class="fa-solid fa-circle-check me-1"></i> Dispatched (+CV)</span>
+                            {% else %}
+                                <span class="status-badge badge-pending"><i class="fa-solid fa-clock me-1"></i> Staged Outbox</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <i class="fa-solid fa-folder-open fa-3x mb-3 text-opacity-25"></i>
+                            <p class="mb-0">Your nationwide database list is currently empty. Click the orange button above to deploy the 30 parallel workers!</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
